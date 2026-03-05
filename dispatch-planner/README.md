@@ -12,10 +12,10 @@ docker compose up -d
 # Wait for all services healthy (~30s)
 docker compose ps
 
-# Run migrations + seed (from host; use localhost:5433 for Postgres)
+# Run migrations + seed (from host)
 pnpm install
-DATABASE_URL="postgresql://dispatch:dispatch@localhost:5433/dispatch_dev" pnpm --filter api exec prisma migrate deploy
-DATABASE_URL="postgresql://dispatch:dispatch@localhost:5433/dispatch_dev" pnpm --filter api exec prisma db seed
+pnpm --filter api prisma migrate deploy
+pnpm --filter api prisma db seed
 ```
 
 ### Verify
