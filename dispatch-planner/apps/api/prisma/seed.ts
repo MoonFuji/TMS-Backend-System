@@ -8,18 +8,24 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: 'admin@example.com' },
-    update: {},
+    update: {
+      name: 'Admin User',
+    },
     create: {
       email: 'admin@example.com',
+      name: 'Admin User',
       passwordHash: await hash('Admin1234!'),
       role: Role.ADMIN,
     },
   });
   await prisma.user.upsert({
     where: { email: 'dispatcher@example.com' },
-    update: {},
+    update: {
+      name: 'Dispatcher User',
+    },
     create: {
       email: 'dispatcher@example.com',
+      name: 'Dispatcher User',
       passwordHash: await hash('Dispatch1234!'),
       role: Role.DISPATCHER,
     },
@@ -49,14 +55,13 @@ async function main() {
   });
 
   if ((await prisma.task.count()) === 0) {
-    const baseDate = new Date();
-    baseDate.setHours(0, 0, 0, 0);
+    const baseDate = new Date('2026-01-15T00:00:00.000Z');
     const priorities = [Priority.low, Priority.normal, Priority.normal, Priority.high, Priority.urgent] as const;
     const tasks = Array.from({ length: 10 }, (_, i) => {
-      const pickupLat = 36.7372 + (Math.random() - 0.5) * 0.2;
-      const pickupLng = 3.0865 + (Math.random() - 0.5) * 0.2;
-      const dropoffLat = 36.7372 + (Math.random() - 0.5) * 0.2;
-      const dropoffLng = 3.0865 + (Math.random() - 0.5) * 0.2;
+      const pickupLat = 36.6972 + i * 0.009;
+      const pickupLng = 3.0465 + (i % 5) * 0.014;
+      const dropoffLat = 36.7122 + (i % 4) * 0.011;
+      const dropoffLng = 3.0615 + i * 0.008;
       const start = new Date(baseDate);
       start.setHours(8 + i % 6, 0, 0, 0);
       const end = new Date(start);
@@ -83,6 +88,37 @@ async function main() {
     });
     await prisma.task.createMany({ data: tasks });
   }
+
+  await prisma.geocodeCache.upsert({
+    where: { normalizedQuery: 'algiers' },
+    update: {
+      results: [
+        {
+          placeId: 'algiers-seed',
+          displayName: 'Algiers, Algeria',
+          lat: 36.7538,
+          lng: 3.0588,
+          type: 'city',
+          importance: 0.9,
+        },
+      ],
+      expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+    },
+    create: {
+      normalizedQuery: 'algiers',
+      results: [
+        {
+          placeId: 'algiers-seed',
+          displayName: 'Algiers, Algeria',
+          lat: 36.7538,
+          lng: 3.0588,
+          type: 'city',
+          importance: 0.9,
+        },
+      ],
+      expiresAt: new Date('2099-01-01T00:00:00.000Z'),
+    },
+  });
 }
 
 main()

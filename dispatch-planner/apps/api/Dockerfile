@@ -1,5 +1,5 @@
 FROM node:20-alpine
-RUN apk add --no-cache openssl
+RUN apk add --no-cache openssl wget
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 WORKDIR /app
@@ -20,4 +20,4 @@ WORKDIR /app
 RUN pnpm --filter api build
 
 WORKDIR /app/apps/api
-CMD ["node", "dist/src/main.js"]
+CMD ["node", "dist/apps/api/src/main.js"]

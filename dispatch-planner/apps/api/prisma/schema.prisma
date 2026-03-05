@@ -10,6 +10,9 @@ datasource db {
 model User {
   id            String   @id @default(uuid())
   email         String   @unique
+  name          String?
+  phone         String?
+  lastLogin     DateTime?
   passwordHash  String
   role          Role     @default(DISPATCHER)
   createdAt     DateTime @default(now())
@@ -104,6 +107,7 @@ model Plan {
   id          String     @id @default(uuid())
   date        DateTime   @db.Date
   status      PlanStatus @default(draft)
+  publishedAt DateTime?
   createdAt   DateTime   @default(now())
   createdById String
   createdBy   User       @relation(fields: [createdById], references: [id])
@@ -129,19 +133,36 @@ enum StopType {
 
 enum StopStatus {
   pending
+  arrived
+  done
+  skipped
 }
 
 model Stop {
-  id           String     @id @default(uuid())
-  routeId      String
-  taskId       String
-  sequence     Int
-  type         StopType
-  etaS         Int
-  departureS   Int
-  status       StopStatus @default(pending)
-  route        Route      @relation(fields: [routeId], references: [id])
-  task         Task       @relation(fields: [taskId], references: [id])
+  id             String      @id @default(uuid())
+  routeId        String
+  taskId         String
+  sequence       Int
+  type           StopType
+  etaS           Int
+  departureS     Int
+  actualArrivalS Int?
+  completedAt    DateTime?
+  notes          String?
+  status         StopStatus  @default(pending)
+  route          Route       @relation(fields: [routeId], references: [id])
+  task           Task        @relation(fields: [taskId], references: [id])
+  stopEvents     StopEvent[]
+}
+
+model StopEvent {
+  id        String     @id @default(uuid())
+  stopId    String
+  status    StopStatus
+  timestamp DateTime   @default(now())
+  notes     String?
+  createdBy String
+  stop      Stop       @relation(fields: [stopId], references: [id])
 }
 
 enum JobStatus {
